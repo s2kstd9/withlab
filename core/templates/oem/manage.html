@@ -1,0 +1,89 @@
+{% extends 'base.html' %}
+{% load humanize %}
+
+{% block title %}대학 연구소 OEM/ODM 위탁 제조 관리 센터 | Open R&D Lab{% endblock %}
+
+{% block content %}
+<div class="section-header">
+  <div>
+    <h1 class="section-title">🏢 대학 연구소 위탁 제조 (OEM/ODM) 관리 센터</h1>
+    <p class="section-subtitle">연구팀장이 신청한 시제품/소량 생산 의뢰 검토, 견적 발행 및 제조 착수 승인 현황</p>
+  </div>
+</div>
+
+<div class="audit-table-wrapper">
+  <table class="audit-table">
+    <thead>
+      <tr>
+        <th>ID</th>
+        <th>연구방 & 신청자</th>
+        <th>의뢰 수량</th>
+        <th>진행 상태</th>
+        <th>재료비 / 제작비 견적</th>
+        <th>납품 일정</th>
+        <th>연구실 관리 및 상태 승인</th>
+      </tr>
+    </thead>
+    <tbody>
+      {% for oem in oem_requests %}
+      <tr>
+        <td>#{{ oem.id }}</td>
+        <td>
+          <strong>{{ oem.lab.title }}</strong><br>
+          <span style="font-size: 0.8rem; color: var(--text-muted);">팀장: {{ oem.requester.username }}</span>
+        </td>
+        <td><strong>{{ oem.batch_quantity }}개</strong></td>
+        <td><span class="badge badge-production">{{ oem.get_status_display }}</span></td>
+        <td>
+          {% if oem.status == 'PENDING' %}
+            <span style="color: var(--text-muted);">견적 산출중</span>
+          {% else %}
+            재료비: {{ oem.estimated_material_cost|intcomma }}원<br>
+            제작비: {{ oem.estimated_production_cost|intcomma }}원<br>
+            <strong style="color: var(--primary-rose-gold);">총합: {{ oem.total_estimated_cost|intcomma }}원</strong>
+          {% endif %}
+        </td>
+        <td>{{ oem.estimated_delivery }}</td>
+        <td>
+          {% if oem.status == 'PENDING' and user.is_admin_role %}
+            <!-- 견적 발행 폼 -->
+            <form method="post" action="{% url 'oem_update' oem.pk %}" style="display: flex; flex-direction: column; gap: 6px; font-size: 0.8rem;">
+              {% csrf_token %}
+              <input type="hidden" name="action" value="issue_quote">
+              <input type="number" name="material_cost" placeholder="재료비 (원)" class="form-control" style="padding: 4px 8px; font-size: 0.78rem;" required>
+              <input type="number" name="production_cost" placeholder="제작비 (원)" class="form-control" style="padding: 4px 8px; font-size: 0.78rem;" required>
+              <input type="text" name="delivery" value="승인 후 14일" class="form-control" style="padding: 4px 8px; font-size: 0.78rem;">
+              <button type="submit" class="btn-primary" style="padding: 4px 8px; font-size: 0.78rem;">📋 견적 발행</button>
+            </form>
+          {% elif oem.status == 'PAYMENT_DONE' and user.is_admin_role %}
+            <form method="post" action="{% url 'oem_update' oem.pk %}">
+              {% csrf_token %}
+              <input type="hidden" name="action" value="start_production">
+              <button type="submit" class="btn-primary" style="padding: 6px 12px; font-size: 0.8rem; background: var(--accent-blue);">
+                🏭 생산 착수
+              </button>
+            </form>
+          {% elif oem.status == 'IN_PRODUCTION' and user.is_admin_role %}
+            <form method="post" action="{% url 'oem_update' oem.pk %}">
+              {% csrf_token %}
+              <input type="hidden" name="action" value="deliver_and_launch">
+              <button type="submit" class="btn-primary" style="padding: 6px 12px; font-size: 0.8rem; background: var(--accent-emerald);">
+                🚀 납품 완료 & 완제품 출시
+              </button>
+            </form>
+          {% else %}
+            <span style="font-size: 0.82rem; color: var(--text-muted);">{{ oem.admin_notes|default:'처리 완료' }}</span>
+          {% endif %}
+        </td>
+      </tr>
+      {% empty %}
+      <tr>
+        <td colspan="7" style="text-align: center; padding: 40px; color: var(--text-muted);">
+          등록된 위탁 제조 요청이 없습니다.
+        </td>
+      </tr>
+      {% endfor %}
+    </tbody>
+  </table>
+</div>
+{% endblock %}

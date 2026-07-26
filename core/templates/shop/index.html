@@ -1,0 +1,64 @@
+{% extends 'base.html' %}
+{% load humanize %}
+
+{% block title %}쇼핑몰 & DIY 원료 상점 | Open R&D Lab{% endblock %}
+
+{% block content %}
+<div class="section-header">
+  <div>
+    <h1 class="section-title">🛍️ 완성품 & DIY 원료 상점</h1>
+    <p class="section-subtitle">대학 연구소 레시피 기반 검증 완성품부터 집에서 직접 제조하는 DIY 원료 및 소량 키트</p>
+  </div>
+</div>
+
+<!-- Category Tabs & Search -->
+<div style="background: var(--bg-surface); border-radius: var(--radius-md); padding: 20px; border: 1px solid var(--border-light); margin-bottom: 32px; display: flex; justify-content: space-between; align-items: center;">
+  <div style="display: flex; gap: 12px;">
+    <a href="{% url 'shop_list' %}" class="btn-outline {% if not selected_category %}btn-primary{% endif %}" style="padding: 8px 18px;">전체 보기</a>
+    {% for cat in categories %}
+      <a href="{% url 'shop_list' %}?category={{ cat.slug }}" class="btn-outline {% if selected_category == cat.slug %}btn-primary{% endif %}" style="padding: 8px 18px;">
+        {{ cat.name }}
+      </a>
+    {% endfor %}
+  </div>
+
+  <form method="get" action="{% url 'shop_list' %}" style="display: flex; gap: 8px;">
+    {% if selected_category %}<input type="hidden" name="category" value="{{ selected_category }}">{% endif %}
+    <input type="text" name="q" value="{{ search_query }}" placeholder="제품명, 원료 성분 검색..." class="form-control" style="width: 240px; padding: 8px 14px;">
+    <button type="submit" class="btn-primary" style="padding: 8px 16px;">검색</button>
+  </form>
+</div>
+
+<!-- Products Grid -->
+<div class="grid-3">
+  {% for product in products %}
+  <div class="card">
+    <div class="card-img-wrapper">
+      <img src="{{ product.image_url|default:'https://images.unsplash.com/photo-1608248597263-000796df9c11?auto=format&fit=crop&w=600&q=80' }}" alt="{{ product.name }}" class="card-img">
+    </div>
+    <div class="card-body">
+      <span class="card-tag {% if product.product_type == 'FINISHED' %}tag-finished{% elif product.product_type == 'RAW_MATERIAL' %}tag-raw{% else %}tag-diy{% endif %}">
+        {{ product.get_product_type_display }}
+      </span>
+      <h3 class="card-title">{{ product.name }}</h3>
+      <p class="card-desc">{{ product.subtitle }}</p>
+      
+      {% if product.lab %}
+        <div style="font-size: 0.8rem; background: var(--rose-gold-light); color: var(--primary-rose-gold); padding: 6px 12px; border-radius: 6px; margin-bottom: 12px;">
+          🧪 연구방 출처: <strong>{{ product.lab.title }}</strong>
+        </div>
+      {% endif %}
+
+      <div style="margin-top: auto; display: flex; justify-content: space-between; align-items: center;">
+        <div class="price-text">{{ product.price|intcomma }}원</div>
+        <a href="{% url 'product_detail' product.pk %}" class="btn-primary" style="padding: 8px 16px; font-size: 0.85rem;">상세보기 & 구매</a>
+      </div>
+    </div>
+  </div>
+  {% empty %}
+    <div style="grid-column: 1 / -1; text-align: center; padding: 60px; background: var(--bg-surface); border-radius: var(--radius-md);">
+      <p style="font-size: 1.2rem; color: var(--text-muted);">조건에 맞는 상품이 없습니다.</p>
+    </div>
+  {% endfor %}
+</div>
+{% endblock %}

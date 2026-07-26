@@ -1,0 +1,66 @@
+{% extends 'base.html' %}
+
+{% block title %}회원가입 | Open R&D Lab{% endblock %}
+
+{% block content %}
+<div class="form-card" style="max-width: 600px;">
+  <div style="text-align: center; margin-bottom: 28px;">
+    <div style="font-size: 3rem; margin-bottom: 8px;">📝</div>
+    <h1 style="font-family: var(--font-heading); font-size: 1.8rem; margin-bottom: 8px; color: var(--bg-dark-accent);">
+      Open R&D Lab 회원가입
+    </h1>
+    <p style="color: var(--text-muted); font-size: 0.95rem;">
+      소비자의 집단지성과 대학 연구소 인프라가 함께 만드는 화장품 R&D 멀티벤더 커뮤니티에 참여하세요.
+    </p>
+  </div>
+
+  <form method="post">
+    {% csrf_token %}
+    <div class="form-group">
+      <label>참여 역할 (Role)</label>
+      {{ form.role }}
+      <small style="color: var(--text-muted); font-size: 0.8rem; display: block; margin-top: 4px;">
+        ※ 회원가입 후에도 언제든지 Virtual Lab 개설이나 연구원 활동을 통해 역할 승급이 가능합니다.
+      </small>
+    </div>
+
+    <div class="form-group">
+      <label>사용할 아이디</label>
+      {{ form.username }}
+    </div>
+
+    <div class="form-group">
+      <label>이메일 주소</label>
+      {{ form.email }}
+    </div>
+
+    <div class="form-group">
+      <label>비밀번호</label>
+      {{ form.password }}
+    </div>
+
+    <div class="form-group">
+      <label>비밀번호 확인</label>
+      {{ form.password_confirm }}
+    </div>
+
+    <div class="form-group">
+      <label>자기소개 및 관심 분야 (선택)</label>
+      {{ form.bio }}
+    </div>
+
+    <div class="form-group">
+      <label>수익 정산용 계좌번호 (선택)</label>
+      {{ form.bank_account }}
+    </div>
+
+    <button type="submit" class="btn-primary" style="width: 100%; padding: 14px; font-size: 1.05rem; margin-top: 12px; background: linear-gradient(135deg, var(--accent-emerald), #0f766e);">
+      ✨ 회원가입 완료 및 시작하기
+    </button>
+  </form>
+
+  <div style="text-align: center; margin-top: 24px; font-size: 0.9rem;">
+    이미 계정이 있으신가요? <a href="{% url 'login' %}" style="color: var(--primary-rose-gold); font-weight: 600;">로그인하기</a>
+  </div>
+</div>
+{% endblock %}

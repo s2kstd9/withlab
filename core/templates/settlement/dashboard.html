@@ -1,0 +1,206 @@
+{% extends 'base.html' %}
+{% load humanize %}
+
+{% block title %}이익 정산 엔진 (Profit Distribution Engine) | Open R&D Lab{% endblock %}
+
+{% block content %}
+<div class="section-header">
+  <div>
+    <h1 class="section-title">💰 이익 정산 엔진 (Profit Distribution Engine)</h1>
+    <p class="section-subtitle">주문 발생 시 원가/위탁제조비/수수료 차감 후 연구원 지분율 기반 자동 순이익 배분 시스템</p>
+  </div>
+</div>
+
+<!-- Formula & Equation Card -->
+<div style="background: linear-gradient(135deg, var(--bg-dark-accent), #1e293b); color: #fff; border-radius: var(--radius-md); padding: 28px; margin-bottom: 32px; box-shadow: var(--shadow-md);">
+  <h3 style="color: var(--primary-rose-gold); font-family: var(--font-heading); font-size: 1.3rem; margin-bottom: 16px;">
+    📐 무결성 이익 정산 공식 (Profit Distribution Formula)
+  </h3>
+  <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 24px; font-size: 1rem;">
+    <div style="background: rgba(255, 255, 255, 0.08); padding: 18px; border-radius: var(--radius-sm); border-left: 4px solid var(--primary-rose-gold);">
+      <div style="font-size: 0.85rem; color: var(--text-light); margin-bottom: 6px;">1단계: 순이익 계산</div>
+      <div style="font-family: monospace; font-size: 1.05rem; color: #fff;">
+        순이익 = 총 매출액 - (원가 + 위탁제조비 + 플랫폼 수수료)
+      </div>
+    </div>
+    <div style="background: rgba(255, 255, 255, 0.08); padding: 18px; border-radius: var(--radius-sm); border-left: 4px solid var(--accent-emerald);">
+      <div style="font-size: 0.85rem; color: var(--text-light); margin-bottom: 6px;">2단계: 연구원 개별 정산금 배분</div>
+      <div style="font-family: monospace; font-size: 1.05rem; color: #fff;">
+        개별 정산금 = 순이익 × (개인 부여 지분율 / 100)
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- Platform Overall Stats Cards -->
+<div class="grid-3" style="margin-bottom: 36px;">
+  <div class="card" style="padding: 24px; border-left: 4px solid var(--accent-blue);">
+    <div style="font-size: 0.85rem; color: var(--text-muted);">플랫폼 누적 총 매출액</div>
+    <div style="font-size: 2rem; font-weight: 700; color: var(--bg-dark-accent); margin-top: 4px;">
+      {{ total_stats.total_revenue|intcomma }}원
+    </div>
+  </div>
+  <div class="card" style="padding: 24px; border-left: 4px solid var(--accent-emerald);">
+    <div style="font-size: 0.85rem; color: var(--text-muted);">발생 순이익 (정산 대상)</div>
+    <div style="font-size: 2rem; font-weight: 700; color: var(--accent-emerald); margin-top: 4px;">
+      {{ total_stats.total_net_profit|intcomma }}원
+    </div>
+  </div>
+  <div class="card" style="padding: 24px; border-left: 4px solid var(--primary-rose-gold);">
+    <div style="font-size: 0.85rem; color: var(--text-muted);">연구원 자동 배분 누적 정산금</div>
+    <div style="font-size: 2rem; font-weight: 700; color: var(--primary-rose-gold); margin-top: 4px;">
+      {{ total_stats.total_payouts|intcomma }}원
+    </div>
+  </div>
+</div>
+
+<!-- Personal Earned Payouts Banner -->
+{% if user.is_authenticated %}
+<div style="background: var(--rose-gold-light); border: 1px solid var(--rose-gold-border); border-radius: var(--radius-md); padding: 20px 24px; margin-bottom: 36px; display: flex; justify-content: space-between; align-items: center;">
+  <div>
+    <h3 style="font-size: 1.1rem; color: var(--bg-dark-accent); margin-bottom: 4px;">
+      👤 <strong>{{ user.username }}</strong> 님의 누적 정산금 수령 현황
+    </h3>
+    <p style="font-size: 0.88rem; color: var(--text-muted);">
+      부여받은 지분율에 따라 내 계좌/마일리지로 자동 분배된 정산금입니다. (계좌: {{ user.bank_account|default:'미등록' }})
+    </p>
+  </div>
+  <div style="font-size: 1.8rem; font-weight: 700; color: var(--primary-rose-gold);">
+    {{ my_total_earned|intcomma }}원
+  </div>
+</div>
+{% endif %}
+
+<!-- Interactive Profit Calculator Simulator -->
+<div style="background: var(--bg-surface); padding: 28px; border-radius: var(--radius-md); border: 1px solid var(--border-light); margin-bottom: 36px;">
+  <h3 style="font-family: var(--font-heading); font-size: 1.3rem; margin-bottom: 16px; color: var(--bg-dark-accent);">
+    🧮 실시간 이익 정산 시뮬레이터 (Live Simulator)
+  </h3>
+
+  <div style="display: grid; grid-template-columns: repeat(4, 1fr) 1.5fr; gap: 16px; align-items: flex-end; background: var(--bg-primary); padding: 20px; border-radius: var(--radius-sm);">
+    <div>
+      <label style="font-size: 0.8rem; font-weight: 600;">판매가 (원)</label>
+      <input type="number" id="sim_price" value="32000" class="form-control" oninput="calcSim()">
+    </div>
+    <div>
+      <label style="font-size: 0.8rem; font-weight: 600;">제조 원가 (원)</label>
+      <input type="number" id="sim_cost" value="5000" class="form-control" oninput="calcSim()">
+    </div>
+    <div>
+      <label style="font-size: 0.8rem; font-weight: 600;">위탁제조비 (원)</label>
+      <input type="number" id="sim_oem" value="8000" class="form-control" oninput="calcSim()">
+    </div>
+    <div>
+      <label style="font-size: 0.8rem; font-weight: 600;">플랫폼 수수료 (%)</label>
+      <input type="number" id="sim_fee_rate" value="10" class="form-control" oninput="calcSim()">
+    </div>
+    <div style="background: #fff; padding: 12px; border-radius: 6px; border: 1px solid var(--primary-rose-gold);">
+      <div style="font-size: 0.78rem; color: var(--text-muted);">개당 계산 순이익:</div>
+      <div id="sim_net_result" style="font-size: 1.3rem; font-weight: 700; color: var(--accent-emerald);">15,800원</div>
+    </div>
+  </div>
+</div>
+
+<!-- Order Settlement Table -->
+<div style="background: var(--bg-surface); padding: 24px; border-radius: var(--radius-md); border: 1px solid var(--border-light); margin-bottom: 36px;">
+  <h3 style="font-family: var(--font-heading); font-size: 1.3rem; margin-bottom: 16px;">
+    📋 주문건별 이익 정산 장부 (Order Settlement Ledger)
+  </h3>
+
+  <div class="audit-table-wrapper" style="margin-top: 0;">
+    <table class="audit-table">
+      <thead>
+        <tr>
+          <th>정산 ID</th>
+          <th>주문 / 상품 / 연구방</th>
+          <th>판매 수량</th>
+          <th>총 매출액</th>
+          <th>원가 + 위탁비 + 수수료</th>
+          <th>최종 순이익</th>
+          <th>지분 배분 건수</th>
+          <th>일시</th>
+        </tr>
+      </thead>
+      <tbody>
+        {% for s in settlements %}
+        <tr>
+          <td>#{{ s.id }}</td>
+          <td>
+            <strong>{{ s.product.name }}</strong><br>
+            <span style="font-size: 0.8rem; color: var(--text-muted);">연구방: {{ s.lab.title }}</span>
+          </td>
+          <td>{{ s.quantity_sold }}개</td>
+          <td><strong>{{ s.total_revenue|intcomma }}원</strong></td>
+          <td style="font-size: 0.85rem; color: var(--text-muted);">
+            원가: {{ s.raw_cost|intcomma }} / OEM: {{ s.oem_cost|intcomma }} / 수수료: {{ s.platform_fee|intcomma }}
+          </td>
+          <td><strong style="color: var(--accent-emerald);">{{ s.net_profit|intcomma }}원</strong></td>
+          <td><span class="badge badge-commercialized">{{ s.payouts.count }}명 정산</span></td>
+          <td style="font-size: 0.8rem; color: var(--text-muted);">{{ s.created_at|date:"Y-m-d H:i" }}</td>
+        </tr>
+        {% empty %}
+        <tr>
+          <td colspan="8" style="text-align: center; padding: 40px; color: var(--text-muted);">
+            아직 발생한 정산 이력이 없습니다. 쇼핑몰에서 상품을 구매해보세요!
+          </td>
+        </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+</div>
+
+<!-- Individual Payout Ledger -->
+<div style="background: var(--bg-surface); padding: 24px; border-radius: var(--radius-md); border: 1px solid var(--border-light);">
+  <h3 style="font-family: var(--font-heading); font-size: 1.3rem; margin-bottom: 16px;">
+    👤 연구원별 지분율 기반 정산금 분배 상세 내역
+  </h3>
+
+  <div class="audit-table-wrapper" style="margin-top: 0;">
+    <table class="audit-table">
+      <thead>
+        <tr>
+          <th>정산 ID</th>
+          <th>수령 연구원</th>
+          <th>부여 지분율 (%)</th>
+          <th>계산 순이익</th>
+          <th>최종 개별 정산 지급액</th>
+          <th>지급 일시</th>
+        </tr>
+      </thead>
+      <tbody>
+        {% for p in payouts %}
+        <tr {% if user == p.user %}style="background: var(--rose-gold-light);"{% endif %}>
+          <td>#{{ p.settlement.id }}</td>
+          <td><strong>{{ p.user.username }}</strong> ({{ p.user.get_role_display }})</td>
+          <td><span class="badge badge-oem">{{ p.equity_share }}%</span></td>
+          <td>{{ p.settlement.net_profit|intcomma }}원</td>
+          <td><strong style="color: var(--primary-rose-gold); font-size: 1.05rem;">{{ p.payout_amount|intcomma }}원</strong></td>
+          <td style="font-size: 0.8rem; color: var(--text-muted);">{{ p.created_at|date:"Y-m-d H:i" }}</td>
+        </tr>
+        {% empty %}
+        <tr>
+          <td colspan="6" style="text-align: center; padding: 40px; color: var(--text-muted);">
+            정산 내역이 없습니다.
+          </td>
+        </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+</div>
+
+<script>
+function calcSim() {
+  const price = parseFloat(document.getElementById('sim_price').value) || 0;
+  const cost = parseFloat(document.getElementById('sim_cost').value) || 0;
+  const oem = parseFloat(document.getElementById('sim_oem').value) || 0;
+  const rate = parseFloat(document.getElementById('sim_fee_rate').value) || 0;
+
+  const fee = price * (rate / 100);
+  const net = price - (cost + oem + fee);
+
+  document.getElementById('sim_net_result').innerText = Math.round(net).toLocaleString() + '원';
+}
+</script>
+{% endblock %}

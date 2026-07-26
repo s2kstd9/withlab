@@ -1,0 +1,119 @@
+{% load static humanize %}
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>{% block title %}Open Lab Cosmetic Platform | 연구자 연계형 멀티벤더 커뮤니티{% endblock %}</title>
+  <meta name="description" content="대학 연구소 인프라와 일반 소비자의 집단지성을 결합한 참여형 화장품 R&D 및 멀티벤더 커뮤니티 오픈마켓">
+  <link rel="stylesheet" href="{% static 'css/styles.css' %}">
+</head>
+<body>
+
+  <!-- Quick Role Switcher Bar for Demo Testing -->
+  <div class="role-switch-bar">
+    <div class="container" style="padding: 0; display: flex; justify-content: space-between; width: 100%;">
+      <div>
+        <strong>🎭 RBAC 역할 시뮬레이터 (1-Click Switch):</strong>
+        <span style="color: var(--primary-rose-gold); margin-left: 8px;">
+          현재 로그인: 
+          {% if user.is_authenticated %}
+            <strong>{{ user.username }}</strong> ({{ user.get_role_display }})
+          {% else %}
+            비로그인 (손님)
+          {% endif %}
+        </span>
+      </div>
+      <div class="role-badges">
+        <a href="{% url 'switch_role' 'ADMIN' %}?next={{ request.path }}" class="btn-role-switch {% if user.role == 'ADMIN' %}active{% endif %}">👑 전체관리자(대학연구소)</a>
+        <a href="{% url 'switch_role' 'LEADER' %}?next={{ request.path }}" class="btn-role-switch {% if user.role == 'LEADER' %}active{% endif %}">🧪 연구팀장(Lab Owner)</a>
+        <a href="{% url 'switch_role' 'RESEARCHER' %}?next={{ request.path }}" class="btn-role-switch {% if user.role == 'RESEARCHER' %}active{% endif %}">🔬 연구원(Researcher)</a>
+        <a href="{% url 'switch_role' 'MEMBER' %}?next={{ request.path }}" class="btn-role-switch {% if user.role == 'MEMBER' %}active{% endif %}">🛍️ 일반회원(Member)</a>
+      </div>
+    </div>
+  </div>
+
+  <!-- Header Navbar -->
+  <nav class="navbar">
+    <a href="{% url 'home' %}" class="navbar-brand">
+      <div class="brand-logo">L</div>
+      <div>
+        <div class="brand-title">OPEN R&D LAB</div>
+        <div class="brand-subtitle">Cosmetic Co-Creation & Multi-Vendor</div>
+      </div>
+    </a>
+
+    <ul class="nav-links">
+      <li><a href="{% url 'home' %}" class="nav-link">홈</a></li>
+      <li><a href="{% url 'shop_list' %}" class="nav-link">쇼핑몰 & DIY 원료</a></li>
+      <li><a href="{% url 'lab_list' %}" class="nav-link">오픈 R&D 연구방</a></li>
+      <li><a href="{% url 'oem_manage' %}" class="nav-link">대학 위탁제조(OEM/ODM)</a></li>
+      <li><a href="{% url 'settlement_dashboard' %}" class="nav-link">💰 이익 정산 엔진</a></li>
+    </ul>
+
+    <div style="display: flex; gap: 10px; align-items: center;">
+      {% if user.is_authenticated %}
+        <a href="{% url 'profile' %}" class="btn-outline" style="padding: 8px 14px; font-size: 0.85rem; display: flex; align-items: center; gap: 6px;">
+          👤 <strong>{{ user.username }}</strong>
+        </a>
+        <a href="{% url 'logout' %}" class="btn-outline" style="padding: 8px 14px; font-size: 0.85rem; border-color: #cbd5e1; color: var(--text-muted);">
+          🚪 로그아웃
+        </a>
+      {% else %}
+        <a href="{% url 'login' %}" class="btn-outline" style="padding: 8px 14px; font-size: 0.85rem;">
+          🔑 로그인
+        </a>
+        <a href="{% url 'signup' %}" class="btn-primary" style="padding: 8px 14px; font-size: 0.85rem; background: linear-gradient(135deg, var(--accent-emerald), #0f766e);">
+          📝 회원가입
+        </a>
+      {% endif %}
+      <a href="{% url 'lab_create' %}" class="btn-primary" style="padding: 8px 16px; font-size: 0.85rem;">
+        + 연구방 개설하기
+      </a>
+    </div>
+  </nav>
+
+  <!-- Flash Messages -->
+  <div class="container">
+    {% if messages %}
+      <div class="alert-messages">
+        {% for message in messages %}
+          <div class="alert alert-{{ message.tags }}">
+            <span>ℹ️</span> {{ message }}
+          </div>
+        {% endfor %}
+      </div>
+    {% endif %}
+
+    {% block content %}
+    {% endblock %}
+  </div>
+
+  <!-- Footer -->
+  <footer class="footer">
+    <div class="footer-content">
+      <div>
+        <h3 style="font-family: var(--font-heading); color: #fff; margin-bottom: 12px;">OPEN R&D LAB</h3>
+        <p>대학 연구소의 실질적 제조·연구 인프라와 일반 소비자의 집단지성을 결합한 참여형 화장품 R&D 멀티벤더 커뮤니티</p>
+      </div>
+      <div>
+        <h4 style="color: #fff; margin-bottom: 12px;">핵심 서비스</h4>
+        <p>• 대학 연구소 위탁 생산 (OEM/ODM)</p>
+        <p>• 오픈 R&D 레시피 공유 & DIY 키트</p>
+        <p>• 무결성 지분 관리 (Equity Audit Log)</p>
+        <p>• 자동 이익 정산 및 수익 배분</p>
+      </div>
+      <div>
+        <h4 style="color: #fff; margin-bottom: 12px;">대학 연구소 문의</h4>
+        <p>Email: rnd-lab@univ.ac.kr</p>
+        <p>Tel: 02-1234-5678</p>
+        <p>산학협력 바이오 뷰티 R&D 센터</p>
+      </div>
+    </div>
+    <div class="footer-bottom">
+      &copy; 2026 Open R&D Lab Cosmetic Platform. All rights reserved. Built with Python / Django.
+    </div>
+  </footer>
+
+</body>
+</html>

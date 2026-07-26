@@ -1,0 +1,46 @@
+{% extends 'base.html' %}
+
+{% block title %}신규 Virtual Lab 개설 | Open R&D Lab{% endblock %}
+
+{% block content %}
+<div class="form-card">
+  <div style="text-align: center; margin-bottom: 28px;">
+    <h1 style="font-family: var(--font-heading); font-size: 1.8rem; margin-bottom: 8px;">🧪 신규 Virtual Lab 개설하기</h1>
+    <p style="color: var(--text-muted); font-size: 0.95rem;">
+      자신만의 화장품 레시피, 기대 효과, 개발 스토리를 소개하고 연구팀장이 되어 집단지성 연구 프로젝트를 이끄세요.
+    </p>
+  </div>
+
+  <form method="post">
+    {% csrf_token %}
+    <div class="form-group">
+      <label>연구방 제목</label>
+      {{ form.title }}
+    </div>
+
+    <div class="form-group">
+      <label>타깃 효능 및 기대 효과</label>
+      {{ form.target_effect }}
+    </div>
+
+    <div class="form-group">
+      <label>개발 스토리 및 문제 해결 과제</label>
+      {{ form.description }}
+    </div>
+
+    <div class="form-group">
+      <label>상세 성분 배합 레시피 및 제작 프로세스</label>
+      {{ form.recipe_info }}
+    </div>
+
+    <div class="form-group">
+      <label>대표 이미지 URL (선택)</label>
+      {{ form.image_url }}
+    </div>
+
+    <button type="submit" class="btn-primary" style="width: 100%; padding: 14px; font-size: 1rem; margin-top: 12px;">
+      🚀 연구방 개설 신청 (연구팀장 권한 부여)
+    </button>
+  </form>
+</div>
+{% endblock %}

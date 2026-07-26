@@ -1,0 +1,36 @@
+{% extends 'base.html' %}
+
+{% block title %}연구실적 인정 요청 제출 | {{ lab.title }}{% endblock %}
+
+{% block content %}
+<div class="form-card">
+  <div style="text-align: center; margin-bottom: 28px;">
+    <h1 style="font-family: var(--font-heading); font-size: 1.8rem; margin-bottom: 8px;">📝 연구실적 인정 요청 제출</h1>
+    <p style="color: var(--text-muted); font-size: 0.95rem;">
+      연구방 <strong>'{{ lab.title }}'</strong>에 기여한 제안, 실험, 홍보 활동의 실적을 제출하고 지분 배분을 요청하세요.
+    </p>
+  </div>
+
+  <form method="post">
+    {% csrf_token %}
+    <div class="form-group">
+      <label>연구 기여 구분 (Type)</label>
+      {{ form.type }}
+    </div>
+
+    <div class="form-group">
+      <label>연구실적 제목</label>
+      {{ form.title }}
+    </div>
+
+    <div class="form-group">
+      <label>상세 활동 내용 및 증빙/결과 설명</label>
+      {{ form.content }}
+    </div>
+
+    <button type="submit" class="btn-primary" style="width: 100%; padding: 14px; font-size: 1rem; margin-top: 12px;">
+      📤 실적 인정 및 지분 부여 요청 제출
+    </button>
+  </form>
+</div>
+{% endblock %}

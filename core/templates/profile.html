@@ -1,0 +1,105 @@
+{% extends 'base.html' %}
+{% load humanize %}
+
+{% block title %}마이페이지 | {{ user.username }}{% endblock %}
+
+{% block content %}
+<div class="section-header">
+  <div>
+    <h1 class="section-title">👤 마이페이지 & 내 지분/정산 센터</h1>
+    <p class="section-subtitle">내 계정 정보 관리, 개설/참여 연구방, 지분 보유 현황 및 누적 수익 정산 내역</p>
+  </div>
+</div>
+
+<!-- Header User Overview -->
+<div style="background: var(--bg-surface); padding: 28px; border-radius: var(--radius-md); border: 1px solid var(--border-light); margin-bottom: 32px; display: flex; justify-content: space-between; align-items: center;">
+  <div>
+    <span class="badge badge-commercialized" style="font-size: 0.9rem; margin-bottom: 8px; display: inline-block;">
+      권한: {{ user.get_role_display }}
+    </span>
+    <h2 style="font-family: var(--font-heading); font-size: 1.8rem; margin-bottom: 4px;">{{ user.username }} 님</h2>
+    <p style="color: var(--text-muted); font-size: 0.95rem;">이메일: {{ user.email }} | 정산 계좌: {{ user.bank_account|default:'미등록' }}</p>
+  </div>
+  <div style="text-align: right; background: var(--rose-gold-light); padding: 16px 24px; border-radius: var(--radius-sm); border: 1px solid var(--rose-gold-border);">
+    <div style="font-size: 0.82rem; color: var(--text-muted);">내 누적 수령 정산금</div>
+    <div style="font-size: 1.8rem; font-weight: 700; color: var(--primary-rose-gold);">{{ my_total_payout|intcomma }}원</div>
+  </div>
+</div>
+
+<div style="display: grid; grid-template-columns: 2fr 1fr; gap: 32px; margin-bottom: 48px;">
+  <!-- Left Side: My Labs & Contributions -->
+  <div>
+    <!-- My Opened Virtual Labs -->
+    <div style="background: var(--bg-surface); padding: 24px; border-radius: var(--radius-md); border: 1px solid var(--border-light); margin-bottom: 24px;">
+      <h3 style="font-family: var(--font-heading); font-size: 1.3rem; margin-bottom: 16px; color: var(--primary-rose-gold);">
+        🧪 내가 개설한 Virtual Lab ({{ my_labs.count }}개)
+      </h3>
+      {% for lab in my_labs %}
+        <div style="border: 1px solid var(--border-light); border-radius: var(--radius-sm); padding: 16px; margin-bottom: 12px; background: var(--bg-primary);">
+          <div style="display: flex; justify-content: space-between; margin-bottom: 6px;">
+            <strong style="font-size: 1.05rem;">{{ lab.title }}</strong>
+            <span class="badge badge-production">{{ lab.get_status_display }}</span>
+          </div>
+          <p style="font-size: 0.88rem; color: var(--text-muted); margin-bottom: 10px;">{{ lab.description|truncatewords:15 }}</p>
+          <a href="{% url 'lab_detail' lab.pk %}" class="btn-outline" style="padding: 4px 12px; font-size: 0.8rem;">연구방 관리</a>
+        </div>
+      {% empty %}
+        <p style="color: var(--text-muted); font-size: 0.9rem;">아직 개설한 연구방이 없습니다.</p>
+      {% endfor %}
+    </div>
+
+    <!-- My Submitted Contributions -->
+    <div style="background: var(--bg-surface); padding: 24px; border-radius: var(--radius-md); border: 1px solid var(--border-light);">
+      <h3 style="font-family: var(--font-heading); font-size: 1.3rem; margin-bottom: 16px; color: var(--bg-dark-accent);">
+        📝 내 연구실적 제출 및 지분 승인 현황 ({{ my_contributions.count }}건)
+      </h3>
+      {% for c in my_contributions %}
+        <div style="border: 1px solid var(--border-light); border-radius: var(--radius-sm); padding: 16px; margin-bottom: 12px;">
+          <div style="display: flex; justify-content: space-between; margin-bottom: 6px;">
+            <div>
+              <span class="badge badge-planning" style="margin-right: 6px;">{{ c.get_type_display }}</span>
+              <strong>{{ c.title }}</strong>
+            </div>
+            {% if c.is_approved %}
+              <span class="badge badge-commercialized">지분 {{ c.equity_share }}% 승인완료</span>
+            {% else %}
+              <span class="badge badge-oem">검토 승인 대기중</span>
+            {% endif %}
+          </div>
+          <p style="font-size: 0.88rem; color: var(--text-muted);">연구방: {{ c.lab.title }}</p>
+        </div>
+      {% empty %}
+        <p style="color: var(--text-muted); font-size: 0.9rem;">아직 제출된 연구실적이 없습니다.</p>
+      {% endfor %}
+    </div>
+  </div>
+
+  <!-- Right Side: Edit Account Info -->
+  <div>
+    <div style="background: var(--bg-surface); padding: 24px; border-radius: var(--radius-md); border: 1px solid var(--border-light);">
+      <h3 style="font-family: var(--font-heading); font-size: 1.2rem; margin-bottom: 16px; color: var(--bg-dark-accent);">
+        ⚙️ 회원 정보 수정
+      </h3>
+
+      <form method="post">
+        {% csrf_token %}
+        <div class="form-group">
+          <label>이메일</label>
+          {{ form.email }}
+        </div>
+        <div class="form-group">
+          <label>자기소개</label>
+          {{ form.bio }}
+        </div>
+        <div class="form-group">
+          <label>정산 수령 계좌번호</label>
+          {{ form.bank_account }}
+        </div>
+        <button type="submit" class="btn-primary" style="width: 100%; padding: 10px; font-size: 0.9rem; margin-top: 8px;">
+          정보 저장
+        </button>
+      </form>
+    </div>
+  </div>
+</div>
+{% endblock %}
