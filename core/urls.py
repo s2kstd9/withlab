@@ -26,9 +26,9 @@ urlpatterns = [
     
     path('labs/<int:lab_pk>/oem/request/', views.oem_request_create_view, name='oem_request_create'),
     
-    # Visual Admin Management Views
-    path('admin/manage/', views.custom_admin_view, name='custom_admin'),
-    path('admin/manage/product/create/', views.admin_product_create_view, name='admin_product_create'),
-    path('admin/manage/product/<int:pk>/approve-sale/', views.admin_approve_product_sale_view, name='admin_approve_product_sale'),
-    path('admin/manage/oem/<int:pk>/update/', views.admin_oem_update_view, name='admin_oem_update'),
+    # Visual Admin Management Views (Non-conflicting URL path: /univ-admin/manage/)
+    path('univ-admin/manage/', views.custom_admin_view, name='custom_admin'),
+    path('univ-admin/product/create/', views.admin_product_create_view, name='admin_product_create'),
+    path('univ-admin/product/<int:pk>/approve-sale/', views.admin_approve_product_sale_view, name='admin_approve_product_sale'),
+    path('univ-admin/oem/<int:pk>/update/', views.admin_oem_update_view, name='admin_oem_update'),
 ]

@@ -1,0 +1,51 @@
+{% extends 'base.html' %}
+{% load humanize %}
+
+{% block title %}{{ product.name }} | withlab Shop{% endblock %}
+
+{% block content %}
+<div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(300px, 1fr)); gap: 32px; margin-bottom: 36px; background: var(--bg-surface); padding: 28px; border-radius: var(--radius-md); border: 1px solid var(--border-color);">
+  <div>
+    <img src="{{ product.get_image_url }}" alt="{{ product.name }}" style="width: 100%; max-height: 380px; object-fit: cover; border-radius: var(--radius-md);">
+  </div>
+
+  <div style="display: flex; flex-direction: column;">
+    <span class="badge badge-planning" style="align-self: flex-start; margin-bottom: 8px;">
+      {{ product.get_product_type_display }}
+    </span>
+    <h1 style="font-family: var(--font-heading); font-size: 1.8rem; margin-bottom: 8px; color: var(--bg-dark);">{{ product.name }}</h1>
+    <p style="font-size: 0.98rem; color: var(--text-muted); margin-bottom: 20px;">{{ product.subtitle }}</p>
+
+    <div style="background: var(--bg-subtle); padding: 16px 20px; border-radius: var(--radius-sm); margin-bottom: 24px;">
+      <div style="font-size: 0.8rem; color: var(--text-muted); margin-bottom: 2px;">판매 가격</div>
+      <div style="font-size: 1.9rem; font-weight: 700; color: var(--bg-dark);">{{ product.price|intcomma }}원</div>
+    </div>
+
+    <form method="post" action="{% url 'purchase_product' product.pk %}" style="margin-top: auto;">
+      {% csrf_token %}
+      <div style="display: flex; gap: 12px; align-items: center; flex-wrap: wrap;">
+        <label style="font-weight: 600; font-size: 0.9rem;">수량:</label>
+        <input type="number" name="quantity" value="1" min="1" max="10" class="form-control" style="width: 70px; text-align: center; padding: 8px;">
+        <button type="submit" class="btn-primary" style="flex: 1; padding: 12px; font-size: 0.95rem; text-align: center;">
+          🛒 구매하기
+        </button>
+      </div>
+    </form>
+  </div>
+</div>
+
+<div style="background: var(--bg-surface); padding: 28px; border-radius: var(--radius-md); border: 1px solid var(--border-color); margin-bottom: 36px;">
+  <h2 style="font-family: var(--font-heading); font-size: 1.35rem; margin-bottom: 18px; color: var(--bg-dark);">🔬 대학 연구소 공개 레시피 및 효능 안내</h2>
+  
+  <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(280px, 1fr)); gap: 24px;">
+    <div>
+      <h4 style="font-weight: 700; color: var(--accent-pink); margin-bottom: 8px; font-size: 0.92rem;">🧪 성분 조합 및 상세 레시피</h4>
+      <div style="background: var(--bg-subtle); padding: 14px; border-radius: var(--radius-sm); font-family: monospace; white-space: pre-wrap; font-size: 0.88rem;">{{ product.recipe_details|default:'상세 레시피 공개 준비 중' }}</div>
+    </div>
+    <div>
+      <h4 style="font-weight: 700; color: var(--accent-pink); margin-bottom: 8px; font-size: 0.92rem;">✨ 기대 효과 및 피부 과제</h4>
+      <div style="background: var(--bg-subtle); padding: 14px; border-radius: var(--radius-sm); white-space: pre-wrap; font-size: 0.88rem;">{{ product.expected_effect|default:'개선 효과 검증 완료' }}</div>
+    </div>
+  </div>
+</div>
+{% endblock %}

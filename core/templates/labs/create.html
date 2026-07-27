@@ -1,0 +1,59 @@
+{% extends 'base.html' %}
+
+{% block title %}신규 Virtual Lab 개설 | withlab{% endblock %}
+
+{% block content %}
+<div class="form-card">
+  <div style="text-align: center; margin-bottom: 24px;">
+    <h1 style="font-family: var(--font-heading); font-size: 1.6rem; margin-bottom: 6px; color: var(--bg-dark);">🧪 신규 Virtual Lab 개설하기</h1>
+    <p style="color: var(--text-muted); font-size: 0.88rem;">
+      자신만의 화장품 레시피, 개발 스토리, 기대 효과를 소개하고 연구팀장이 되어 공동 연구 프로젝트를 이끄세요.
+    </p>
+  </div>
+
+  <form method="post" enctype="multipart/form-data">
+    {% csrf_token %}
+    <div class="form-group">
+      <label>연구방 제목</label>
+      {{ form.title }}
+    </div>
+
+    <div class="form-group">
+      <label>타깃 효능 및 피부 과제</label>
+      {{ form.target_effect }}
+    </div>
+
+    <div class="form-group" style="display: flex; gap: 8px; align-items: center; background: var(--bg-subtle); padding: 12px; border-radius: var(--radius-sm);">
+      {{ form.is_public }}
+      <label for="{{ form.is_public.id_for_label }}" style="margin: 0; font-weight: 600; cursor: pointer;">
+        🔓 연구방 공개 (Public) 처리 (체크 해제 시 팀원만 접근 가능한 비공개 연구방이 됩니다)
+      </label>
+    </div>
+
+    <div class="form-group">
+      <label>개발 스토리 및 문제 해결 설명</label>
+      {{ form.description }}
+    </div>
+
+    <div class="form-group">
+      <label>상세 성분 배합 레시피 및 가이드</label>
+      {{ form.recipe_info }}
+    </div>
+
+    <div class="form-group">
+      <label>🖼️ 연구방 대표 이미지 파일 직접 선택 (실시간 미리보기)</label>
+      {{ form.image }}
+      <img id="lab_preview_img" class="img-preview-box" alt="이미지 미리보기">
+    </div>
+
+    <div class="form-group">
+      <label>외부 이미지 URL (선택)</label>
+      {{ form.image_url }}
+    </div>
+
+    <button type="submit" class="btn-primary" style="width: 100%; padding: 12px; font-size: 0.95rem; margin-top: 8px; background: var(--bg-dark);">
+      🚀 연구방 개설 (연구팀장 승급)
+    </button>
+  </form>
+</div>
+{% endblock %}

@@ -1,0 +1,62 @@
+{% extends 'base.html' %}
+{% load humanize %}
+
+{% block title %}쇼핑몰 & DIY 원료 상점 | withlab{% endblock %}
+
+{% block content %}
+<div class="section-header">
+  <div>
+    <h1 class="section-title">🛍️ 완성품 & DIY 원료 상점 (shopping)</h1>
+    <p class="section-subtitle">대학 연구소 품질/안전성 테스트를 거쳐 판매 승인된 제품 및 소량 DIY 원료 키트</p>
+  </div>
+</div>
+
+<div style="background: var(--bg-surface); border-radius: var(--radius-md); padding: 16px 20px; border: 1px solid var(--border-color); margin-bottom: 28px; display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 12px;">
+  <div style="display: flex; gap: 8px; flex-wrap: wrap;">
+    <a href="{% url 'shop_list' %}" class="btn-outline {% if not selected_category %}btn-primary{% endif %}" style="padding: 6px 16px; font-size: 0.85rem;">전체 보기</a>
+    {% for cat in categories %}
+      <a href="{% url 'shop_list' %}?category={{ cat.slug }}" class="btn-outline {% if selected_category == cat.slug %}btn-primary{% endif %}" style="padding: 6px 16px; font-size: 0.85rem;">
+        {{ cat.name }}
+      </a>
+    {% endfor %}
+  </div>
+
+  <form method="get" action="{% url 'shop_list' %}" style="display: flex; gap: 8px;">
+    {% if selected_category %}<input type="hidden" name="category" value="{{ selected_category }}">{% endif %}
+    <input type="text" name="q" value="{{ search_query }}" placeholder="제품명, 성분 검색..." class="form-control" style="width: 200px; padding: 6px 12px; font-size: 0.85rem;">
+    <button type="submit" class="btn-primary" style="padding: 6px 14px; font-size: 0.85rem;">검색</button>
+  </form>
+</div>
+
+<div class="grid-3">
+  {% for product in products %}
+  <div class="card">
+    <div class="card-img-wrapper">
+      <img src="{{ product.get_image_url }}" alt="{{ product.name }}" class="card-img">
+    </div>
+    <div class="card-body">
+      <span class="badge badge-planning" style="align-self: flex-start; margin-bottom: 8px;">
+        {{ product.get_product_type_display }}
+      </span>
+      <h3 class="card-title">{{ product.name }}</h3>
+      <p class="card-desc">{{ product.subtitle }}</p>
+
+      {% if product.lab %}
+        <div style="font-size: 0.78rem; background: var(--bg-subtle); color: var(--accent-pink); padding: 4px 10px; border-radius: 6px; margin-bottom: 10px;">
+          🧪 출처 연구방: {{ product.lab.title }}
+        </div>
+      {% endif %}
+
+      <div style="margin-top: auto; display: flex; justify-content: space-between; align-items: center;">
+        <strong style="font-size: 1.15rem; color: var(--bg-dark);">{{ product.price|intcomma }}원</strong>
+        <a href="{% url 'product_detail' product.pk %}" class="btn-primary" style="padding: 7px 14px; font-size: 0.82rem;">상세보기 & 구매</a>
+      </div>
+    </div>
+  </div>
+  {% empty %}
+    <div style="grid-column: 1 / -1; text-align: center; padding: 50px; background: var(--bg-surface); border-radius: var(--radius-md);">
+      <p style="color: var(--text-muted);">현재 판매 승인된 상품이 없습니다.</p>
+    </div>
+  {% endfor %}
+</div>
+{% endblock %}
