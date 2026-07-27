@@ -1,0 +1,234 @@
+{% extends 'base.html' %}
+{% load humanize %}
+
+{% block title %}{{ lab.title }} | Virtual Lab{% endblock %}
+
+{% block content %}
+<div style="background: var(--bg-surface); padding: 24px; border-radius: var(--radius-md); border: 1px solid var(--border-color); margin-bottom: 24px;">
+  <div style="display: flex; justify-content: space-between; align-items: flex-start; flex-wrap: wrap; gap: 16px;">
+    <div>
+      <div style="display: flex; gap: 8px; align-items: center; margin-bottom: 8px; flex-wrap: wrap;">
+        <span class="badge badge-production">{{ lab.get_status_display }}</span>
+        {% if lab.is_public %}
+          <span class="badge badge-commercialized">공개 (Public)</span>
+        {% else %}
+          <span class="badge badge-private">비공개 (Private)</span>
+        {% endif %}
+      </div>
+
+      <h1 style="font-family: var(--font-heading); font-size: 1.85rem; margin-bottom: 6px; color: var(--bg-dark);">{{ lab.title }}</h1>
+      <p style="color: var(--text-muted); font-size: 0.88rem;">
+        연구팀장: <strong>{{ lab.owner.username }}</strong> | 개설일: {{ lab.created_at|date:"Y-m-d" }} | 타깃 효능: {{ lab.target_effect }}
+      </p>
+    </div>
+
+    <div style="display: flex; gap: 8px; flex-wrap: wrap;">
+      {% if user == lab.owner or user.is_admin_role %}
+        <form method="post" action="{% url 'lab_toggle_public' lab.pk %}">
+          {% csrf_token %}
+          <button type="submit" class="btn-outline" style="font-size: 0.8rem; padding: 7px 12px;">
+            {% if lab.is_public %}🔒 비공개 전환{% else %}🔓 공개 전환{% endif %}
+          </button>
+        </form>
+
+        <a href="{% url 'oem_request_create' lab.pk %}" class="btn-primary" style="background: var(--bg-dark); font-size: 0.8rem; padding: 7px 12px;">
+          🏢 대학 연구소 위탁제조(OEM) 의뢰
+        </a>
+
+        {% if lab.status != 'APPROVAL_REQUESTED' and lab.status != 'COMMERCIALIZED' %}
+          <form method="post" action="{% url 'lab_request_sale_approval' lab.pk %}">
+            {% csrf_token %}
+            <button type="submit" class="btn-primary" style="background: #e11d48; font-size: 0.8rem; padding: 7px 12px;">
+              🛡️ 제품 품질/안전성 판매 승인 요청
+            </button>
+          </form>
+        {% endif %}
+      {% endif %}
+
+      {% if user.is_authenticated and user != lab.owner %}
+        {% if not user_member_status %}
+          <form method="post" action="{% url 'lab_join' lab.pk %}">
+            {% csrf_token %}
+            <button type="submit" class="btn-primary" style="font-size: 0.8rem; padding: 7px 12px;">🙋‍♂️ 연구원 참여 신청</button>
+          </form>
+        {% else %}
+          <span class="badge badge-commercialized" style="font-size: 0.84rem; padding: 7px 12px;">
+            ✓ 연구원 참여중 ({{ user_member_status }})
+          </span>
+        {% endif %}
+      {% endif %}
+
+      {% if user.is_authenticated %}
+        <a href="{% url 'contribution_create' lab.pk %}" class="btn-outline" style="font-size: 0.8rem; padding: 7px 12px;">
+          📝 실적 제출 & 지분 신청
+        </a>
+      {% endif %}
+    </div>
+  </div>
+</div>
+
+<!-- Product Sale Approval Status Card -->
+{% if lab.products.exists %}
+  <div style="background: var(--bg-surface); padding: 18px 24px; border-radius: var(--radius-md); border: 1px solid var(--accent-pink-border); margin-bottom: 24px;">
+    <h4 style="font-size: 0.95rem; color: var(--accent-pink); margin-bottom: 8px; font-weight: 700;">
+      🛡️ 대학 연구소 판매 승인 검토 현황
+    </h4>
+    {% for prod in lab_products %}
+      <div style="display: flex; justify-content: space-between; align-items: center; background: var(--bg-subtle); padding: 10px 14px; border-radius: 8px; margin-top: 6px;">
+        <div>
+          <strong>{{ prod.name }}</strong>
+          <div style="font-size: 0.8rem; color: var(--text-muted);">
+            검토 의견: {{ prod.approval_notes|default:'대학 연구소 품질 & 안전성 검증 진행 중' }}
+          </div>
+        </div>
+        <span class="badge {% if prod.is_approved_for_sale %}badge-commercialized{% else %}badge-oem{% endif %}">
+          {{ prod.get_approval_status_display }}
+        </span>
+      </div>
+    {% endfor %}
+  </div>
+{% endif %}
+
+<div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(300px, 1fr)); gap: 24px; margin-bottom: 36px;">
+  <div>
+    <!-- Story & Recipe -->
+    <div style="background: var(--bg-surface); padding: 22px; border-radius: var(--radius-md); border: 1px solid var(--border-color); margin-bottom: 20px;">
+      <h3 style="font-family: var(--font-heading); font-size: 1.15rem; margin-bottom: 10px; color: var(--accent-pink);">
+        💡 개발 스토리 & 문제 해결 과제
+      </h3>
+      <p style="white-space: pre-wrap; font-size: 0.9rem; margin-bottom: 20px;">{{ lab.description }}</p>
+
+      <h3 style="font-family: var(--font-heading); font-size: 1.15rem; margin-bottom: 10px; color: var(--accent-pink);">
+        🧪 오픈 성분 배합 레시피
+      </h3>
+      <div style="background: var(--bg-subtle); padding: 14px; border-radius: var(--radius-sm); font-family: monospace; white-space: pre-wrap; font-size: 0.86rem;">{{ lab.recipe_info }}</div>
+    </div>
+
+    <!-- Pending Members (Lab Owner View) -->
+    {% if user == lab.owner or user.is_admin_role %}
+      {% if pending_members %}
+        <div style="background: #fff; padding: 18px; border-radius: var(--radius-md); border: 1px solid var(--accent-pink-border); margin-bottom: 20px;">
+          <h4 style="font-size: 0.9rem; color: var(--accent-pink); font-weight: 700; margin-bottom: 10px;">
+            👥 [연구팀장 전용] 연구원 가입 승인 대기 목록 ({{ pending_members.count }}명)
+          </h4>
+          {% for pm in pending_members %}
+            <div style="display: flex; justify-content: space-between; align-items: center; background: var(--bg-subtle); padding: 8px 12px; border-radius: 6px; margin-bottom: 6px;">
+              <div>
+                <strong>{{ pm.user.username }}</strong> ({{ pm.user.email }})
+                <div style="font-size: 0.78rem; color: var(--text-muted);">{{ pm.message }}</div>
+              </div>
+              <div style="display: flex; gap: 4px;">
+                <a href="{% url 'lab_member_manage' pm.pk 'approve' %}" class="btn-primary" style="padding: 4px 8px; font-size: 0.75rem;">승인</a>
+                <a href="{% url 'lab_member_manage' pm.pk 'reject' %}" class="btn-outline" style="padding: 4px 8px; font-size: 0.75rem;">거절</a>
+              </div>
+            </div>
+          {% endfor %}
+        </div>
+      {% endif %}
+    {% endif %}
+
+    <!-- Contributions -->
+    <div style="background: var(--bg-surface); padding: 22px; border-radius: var(--radius-md); border: 1px solid var(--border-color); margin-bottom: 20px;">
+      <h3 style="font-family: var(--font-heading); font-size: 1.15rem; margin-bottom: 14px; color: var(--bg-dark);">
+        🔬 연구실적 및 지분 신청 목록 ({{ contributions.count }}건)
+      </h3>
+
+      {% for c in contributions %}
+      <div style="border: 1px solid var(--border-color); border-radius: var(--radius-sm); padding: 14px; margin-bottom: 10px; background: {% if c.is_approved %}var(--accent-pink-light){% else %}var(--bg-subtle){% endif %};">
+        <div style="display: flex; justify-content: space-between; align-items: flex-start; margin-bottom: 6px; flex-wrap: wrap;">
+          <div>
+            <span class="badge badge-planning" style="margin-right: 6px;">{{ c.get_type_display }}</span>
+            <strong style="font-size: 0.95rem;">{{ c.title }}</strong>
+            <span style="font-size: 0.8rem; color: var(--text-muted); margin-left: 6px;">by {{ c.researcher.username }}</span>
+          </div>
+          <div>
+            {% if c.is_approved %}
+              <span class="badge badge-commercialized">승인완료 (지분 {{ c.equity_share }}%)</span>
+            {% else %}
+              <span class="badge badge-oem">대기중</span>
+            {% endif %}
+          </div>
+        </div>
+        <p style="font-size: 0.86rem; color: var(--text-primary); margin-bottom: 8px; white-space: pre-wrap;">{{ c.content }}</p>
+
+        {% if not c.is_approved and user == lab.owner or not c.is_approved and user.is_admin_role %}
+          <div style="background: #fff; padding: 10px; border-radius: var(--radius-sm); border: 1px solid var(--accent-pink-border); margin-top: 6px;">
+            <strong style="font-size: 0.78rem; color: var(--accent-pink); display: block; margin-bottom: 4px;">
+              👑 [연구팀장 전용] 지분율 평가 및 승인
+            </strong>
+            <form method="post" action="{% url 'contribution_approve' c.pk %}" style="display: flex; gap: 6px; align-items: center; flex-wrap: wrap;">
+              {% csrf_token %}
+              <input type="number" name="equity_share" step="0.01" min="0.01" max="{{ lab.get_remaining_equity }}" placeholder="지분율 (%)" class="form-control" style="width: 100px; padding: 4px 6px; font-size: 0.8rem;" required>
+              <input type="text" name="reason" placeholder="평가 요약 사유" class="form-control" style="flex: 1; padding: 4px 6px; font-size: 0.8rem; min-width: 120px;">
+              <button type="submit" class="btn-primary" style="padding: 5px 10px; font-size: 0.78rem;">
+                ⚖️ 승인 (Audit Log)
+              </button>
+            </form>
+          </div>
+        {% endif %}
+      </div>
+      {% empty %}
+        <p style="color: var(--text-muted); font-size: 0.85rem;">제출된 연구실적이 없습니다.</p>
+      {% endfor %}
+    </div>
+  </div>
+
+  <!-- Right Side: Equity Summary & Audit Log -->
+  <div>
+    <div style="background: var(--bg-surface); padding: 20px; border-radius: var(--radius-md); border: 1px solid var(--border-color); margin-bottom: 20px;">
+      <h3 style="font-family: var(--font-heading); font-size: 1.1rem; margin-bottom: 10px; color: var(--accent-pink);">
+        📊 제품 지분율 현황
+      </h3>
+
+      <div style="margin-bottom: 12px;">
+        <div style="display: flex; justify-content: space-between; font-size: 0.8rem; margin-bottom: 4px;">
+          <span>부여 지분: <strong>{{ total_assigned_equity }}%</strong></span>
+          <span>잔여 지분: <strong>{{ remaining_equity }}%</strong></span>
+        </div>
+        <div class="equity-bar-container">
+          <div class="equity-bar-fill" style="width: {{ total_assigned_equity }}%;"></div>
+        </div>
+      </div>
+
+      <div style="font-size: 0.82rem;">
+        <strong>지분권자 명단:</strong>
+        <ul style="list-style: none; margin-top: 6px;">
+          {% for user, equity in user_equity_summary.items %}
+            <li style="display: flex; justify-content: space-between; padding: 4px 0; border-bottom: 1px solid var(--border-subtle);">
+              <span>👤 {{ user.username }}</span>
+              <strong style="color: var(--accent-pink);">{{ equity }}%</strong>
+            </li>
+          {% empty %}
+            <li style="color: var(--text-muted);">부여된 지분이 없습니다.</li>
+          {% endfor %}
+        </ul>
+      </div>
+    </div>
+
+    <!-- Immutable Audit Log -->
+    <div style="background: var(--bg-surface); padding: 20px; border-radius: var(--radius-md); border: 1px solid var(--border-color);">
+      <h3 style="font-family: var(--font-heading); font-size: 1.05rem; margin-bottom: 6px; color: var(--bg-dark);">
+        🛡️ 지분 변동 이력 (Audit Log)
+      </h3>
+      <p style="font-size: 0.74rem; color: var(--text-muted); margin-bottom: 12px;">
+        지분 변경 이력은 수정/삭제가 불가능한 Append-Only 형식으로 검증 보관됩니다.
+      </p>
+
+      <div style="font-size: 0.78rem;">
+        {% for history in equity_histories %}
+          <div style="padding: 8px 10px; border-radius: 6px; background: var(--bg-subtle); margin-bottom: 6px; border-left: 3px solid var(--accent-pink);">
+            <div style="display: flex; justify-content: space-between;">
+              <strong>{{ history.user.username }}</strong>
+              <span style="color: var(--accent-pink); font-weight: 700;">+{{ history.granted_equity }}%</span>
+            </div>
+            <div style="color: var(--text-muted); font-size: 0.72rem; margin-top: 2px;">{{ history.reason }}</div>
+            <div style="color: var(--text-light); font-size: 0.68rem;">{{ history.granted_at|date:"Y-m-d H:i" }}</div>
+          </div>
+        {% empty %}
+          <p style="color: var(--text-muted);">기록된 지분 이력이 없습니다.</p>
+        {% endfor %}
+      </div>
+    </div>
+  </div>
+</div>
+{% endblock %}

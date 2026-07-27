@@ -1,0 +1,128 @@
+{% extends 'base.html' %}
+{% load humanize %}
+
+{% block title %}withlab | OPEN R&D COSMETIC LAB{% endblock %}
+
+{% block content %}
+<!-- Hero Banner -->
+<div class="hero">
+  <span class="hero-tag">✨ Open R&D Lab & Multi-Vendor Beauty Market</span>
+  <h1 class="hero-title">소비자의 집단지성과<br>대학 연구소 인프라의 아름다운 만남</h1>
+  <p class="hero-desc">
+    나만의 연구방(Virtual Lab)을 개설하여 레시피와 스토리를 공유해보세요.<br>
+    연구원들과의 아이디어·실험·시장조사·홍보 기여부터 대학 연구소의 위탁 제조까지 함께합니다.
+  </p>
+  <div style="display: flex; gap: 14px; flex-wrap: wrap;">
+    <a href="{% url 'lab_create' %}" class="btn-primary" style="padding: 12px 24px; font-size: 0.95rem;">🧪 나만의 연구방 개설하기</a>
+    <a href="{% url 'shop_list' %}" class="btn-hero-outline" style="padding: 12px 24px; font-size: 0.95rem;">🛍️ shopping 바로가기</a>
+  </div>
+</div>
+
+<!-- 1. 제품 판매 섹션 (Shopping Mall Products - Placed ABOVE R&D Labs as requested) -->
+<div style="margin-bottom: 48px;">
+  <div class="section-header">
+    <div>
+      <h2 class="section-title">🛍️ 완성품 & DIY 원료 상점 (shopping)</h2>
+      <p class="section-subtitle">대학 연구소 품질/안전성 테스트를 거친 승인 완제품 및 DIY 원료 키트</p>
+    </div>
+    <a href="{% url 'shop_list' %}" class="btn-outline">상점 전체보기 &rarr;</a>
+  </div>
+
+  <div class="grid-3">
+    {% for product in products %}
+    <div class="card">
+      <div class="card-img-wrapper">
+        <img src="{{ product.get_image_url }}" alt="{{ product.name }}" class="card-img">
+      </div>
+      <div class="card-body">
+        <span class="badge badge-planning" style="align-self: flex-start; margin-bottom: 8px;">{{ product.get_product_type_display }}</span>
+        <h3 class="card-title">{{ product.name }}</h3>
+        <p class="card-desc">{{ product.subtitle }}</p>
+
+        <div style="margin-top: auto; display: flex; justify-content: space-between; align-items: center;">
+          <strong style="font-size: 1.15rem; color: var(--bg-dark);">{{ product.price|intcomma }}원</strong>
+          <a href="{% url 'product_detail' product.pk %}" class="btn-primary" style="padding: 7px 14px; font-size: 0.82rem;">상세보기 & 구매</a>
+        </div>
+      </div>
+    </div>
+    {% empty %}
+      <div style="grid-column: 1 / -1; text-align: center; padding: 40px; background: var(--bg-surface); border-radius: var(--radius-md);">
+        <p style="color: var(--text-muted);">현재 판매 승인된 완제품이 상점에 준비 중입니다.</p>
+      </div>
+    {% endfor %}
+  </div>
+</div>
+
+<!-- 2. 오픈 R&D Virtual Lab 목록 섹션 (R&D Labs) -->
+<div style="margin-bottom: 48px;">
+  <div class="section-header">
+    <div>
+      <h2 class="section-title">🧪 오픈 R&D Virtual Lab (R&D Labs)</h2>
+      <p class="section-subtitle">공개된 연구방에 연구원으로 합류하여 함께 화장품을 개발하세요.</p>
+    </div>
+    <a href="{% url 'lab_list' %}" class="btn-outline">전체 연구방 보기 &rarr;</a>
+  </div>
+
+  <div class="grid-3">
+    {% for lab in labs %}
+    <div class="card">
+      <div class="card-img-wrapper">
+        <img src="{{ lab.get_image_url }}" alt="{{ lab.title }}" class="card-img">
+      </div>
+      <div class="card-body">
+        <span class="badge badge-production" style="align-self: flex-start; margin-bottom: 8px;">{{ lab.get_status_display }}</span>
+        <h3 class="card-title">{{ lab.title }}</h3>
+        <p class="card-desc">{{ lab.description|truncatewords:16 }}</p>
+        
+        <div style="margin-top: auto;">
+          <div style="display: flex; justify-content: space-between; font-size: 0.8rem; color: var(--text-muted);">
+            <span>부여 지분: <strong>{{ lab.get_total_assigned_equity }}%</strong></span>
+            <span>남은 지분: <strong>{{ lab.get_remaining_equity }}%</strong></span>
+          </div>
+          <div class="equity-bar-container">
+            <div class="equity-bar-fill" style="width: {{ lab.get_total_assigned_equity }}%;"></div>
+          </div>
+        </div>
+      </div>
+      <div class="card-footer">
+        <span style="font-size: 0.82rem; color: var(--text-muted);">팀장: <strong>{{ lab.owner.username }}</strong></span>
+        <a href="{% url 'lab_detail' lab.pk %}" class="btn-outline" style="padding: 5px 12px; font-size: 0.8rem;">입장하기</a>
+      </div>
+    </div>
+    {% endfor %}
+  </div>
+</div>
+
+<!-- Process Cards -->
+<div style="margin-bottom: 44px;">
+  <div class="section-header">
+    <div>
+      <h2 class="section-title">💡 집단지성 Open R&D 프로세스</h2>
+      <p class="section-subtitle">아이디어부터 레시피 공유, 연구실적 인정, 대학 연구소 위탁제조 및 판매 승인까지</p>
+    </div>
+  </div>
+
+  <div class="grid-4">
+    <div class="card" style="padding: 20px; text-align: center; border-top: 4px solid var(--accent-pink);">
+      <div style="font-size: 2rem; margin-bottom: 8px;">💡</div>
+      <h4 style="font-size: 0.98rem; font-weight: 700; margin-bottom: 6px; color: var(--bg-dark);">1. 연구방 개설</h4>
+      <p style="font-size: 0.82rem; color: var(--text-muted);">연구팀장이 되어 레시피 & 개발 과제 공유</p>
+    </div>
+    <div class="card" style="padding: 20px; text-align: center; border-top: 4px solid #fb7185;">
+      <div style="font-size: 2rem; margin-bottom: 8px;">🔬</div>
+      <h4 style="font-size: 0.98rem; font-weight: 700; margin-bottom: 6px; color: var(--bg-dark);">2. 연구원 기여</h4>
+      <p style="font-size: 0.82rem; color: var(--text-muted);">아이디어, 포뮬레이션 실험, 시장조사, 홍보</p>
+    </div>
+    <div class="card" style="padding: 20px; text-align: center; border-top: 4px solid var(--accent-rose-gold);">
+      <div style="font-size: 2rem; margin-bottom: 8px;">🏢</div>
+      <h4 style="font-size: 0.98rem; font-weight: 700; margin-bottom: 6px; color: var(--bg-dark);">3. 대학 연구소 위탁</h4>
+      <p style="font-size: 0.82rem; color: var(--text-muted);">OEM/ODM 의뢰, 검토 및 무균 소량 생산</p>
+    </div>
+    <div class="card" style="padding: 20px; text-align: center; border-top: 4px solid #22c55e;">
+      <div style="font-size: 2rem; margin-bottom: 8px;">🛡️</div>
+      <h4 style="font-size: 0.98rem; font-weight: 700; margin-bottom: 6px; color: var(--bg-dark);">4. 품질/안전성 승인 & 판매</h4>
+      <p style="font-size: 0.82rem; color: var(--text-muted);">관리자 검증 후 정식 상점 입점 및 이익 정산</p>
+    </div>
+  </div>
+</div>
+{% endblock %}

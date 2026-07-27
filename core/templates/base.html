@@ -1,0 +1,117 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>{% block title %}withlab | OPEN R&D COSMETIC LAB{% endblock %}</title>
+  {% load static %}
+  <link rel="stylesheet" href="{% static 'css/styles.css' %}">
+</head>
+<body>
+  <!-- Header Navbar (GNB) -->
+  <header class="navbar">
+    <!-- Left: Logo + Subtitle -->
+    <a href="{% url 'home' %}" class="navbar-brand">
+      <div class="brand-logo">W</div>
+      <div>
+        <div class="brand-title">withlab</div>
+        <div class="brand-subtitle">OPEN R&D COSMETIC LAB</div>
+      </div>
+    </a>
+
+    <!-- Mobile Hamburger Toggle -->
+    <button class="mobile-toggle" onclick="toggleMobileMenu()" aria-label="메뉴 열기/닫기">
+      ☰
+    </button>
+
+    <!-- Center Menu: shopping, R&D Labs -->
+    <ul class="nav-links" id="navLinks">
+      <li><a href="{% url 'shop_list' %}" class="nav-link">shopping</a></li>
+      <li><a href="{% url 'lab_list' %}" class="nav-link">R&D Labs</a></li>
+      {% if user.is_authenticated and user.is_admin_role %}
+        <li><a href="{% url 'custom_admin' %}" class="nav-link" style="color: var(--accent-pink); font-weight: 700;">🏢 산학 연구 관리 센터</a></li>
+      {% endif %}
+    </ul>
+
+    <!-- Right Menu: Login / User -->
+    <div class="nav-user-actions">
+      {% if user.is_authenticated %}
+        <span style="font-size: 0.85rem; font-weight: 600; color: var(--text-primary); margin-right: 4px;">
+          👤 {{ user.username }} <small style="color: var(--accent-pink);">({{ user.get_role_display }})</small>
+        </span>
+        <a href="{% url 'profile' %}" class="btn-outline" style="padding: 6px 14px; font-size: 0.8rem;">마이페이지</a>
+        <a href="{% url 'logout' %}" class="btn-outline" style="padding: 6px 14px; font-size: 0.8rem; border-color: #fca5a5; color: #b91c1c;">로그아웃</a>
+      {% else %}
+        <a href="{% url 'login' %}" class="btn-outline" style="padding: 7px 18px; font-size: 0.84rem;">🔑 Login</a>
+        <a href="{% url 'signup' %}" class="btn-primary" style="padding: 7px 18px; font-size: 0.84rem;">📝 회원가입</a>
+      {% endif %}
+    </div>
+  </header>
+
+  <!-- Main Content -->
+  <main class="container">
+    {% if messages %}
+      <div class="alert-messages">
+        {% for message in messages %}
+          <div class="alert alert-{{ message.tags|default:'info' }}">
+            <span>✨</span> {{ message }}
+          </div>
+        {% endfor %}
+      </div>
+    {% endif %}
+
+    {% block content %}{% endblock %}
+  </main>
+
+  <!-- Footer -->
+  <footer class="footer">
+    <div class="footer-content">
+      <div>
+        <h4 style="font-family: var(--font-heading); color: #fff; font-size: 1.2rem; margin-bottom: 10px;">withlab Open R&D</h4>
+        <p style="font-size: 0.84rem; color: #fecdd3; line-height: 1.5;">
+          대학 연구소의 실질적 제조·연구 인프라와 일반 소비자의 집단지성(소셜 R&D)을 결합한 참여형 화장품 개발 및 멀티벤더 오픈마켓
+        </p>
+      </div>
+      <div>
+        <h5 style="color: #fff; margin-bottom: 10px; font-size: 0.95rem;">주요 서비스</h5>
+        <ul style="list-style: none; font-size: 0.84rem; color: #fecdd3; line-height: 2;">
+          <li><a href="{% url 'shop_list' %}">🛍️ shopping (화장품 & DIY 원료 상점)</a></li>
+          <li><a href="{% url 'lab_list' %}">🧪 R&D Labs (오픈 R&D Virtual Lab)</a></li>
+          <li><a href="{% url 'lab_create' %}">💡 나만의 연구방 개설하기</a></li>
+        </ul>
+      </div>
+      <div>
+        <h5 style="color: #fff; margin-bottom: 10px; font-size: 0.95rem;">대학 연구소 산학협력</h5>
+        <p style="font-size: 0.82rem; color: #fecdd3; line-height: 1.5;">
+          대학 연구실 무균 소량 제작 의뢰 및 OEM/ODM 산학 공동 R&D 지원
+        </p>
+      </div>
+    </div>
+    <div class="footer-bottom">
+      &copy; 2026 withlab.net. All rights reserved. | OPEN R&D COSMETIC LAB
+    </div>
+  </footer>
+
+  <!-- Live Image Preview Script & Mobile Toggle Script -->
+  <script>
+    function toggleMobileMenu() {
+      var nav = document.getElementById('navLinks');
+      nav.classList.toggle('show');
+    }
+
+    function previewImage(input, previewId) {
+      var preview = document.getElementById(previewId);
+      if (input.files && input.files[0]) {
+        var reader = new FileReader();
+        reader.onload = function(e) {
+          preview.src = e.target.result;
+          preview.style.display = 'block';
+        }
+        reader.readAsDataURL(input.files[0]);
+      } else {
+        preview.style.display = 'none';
+      }
+    }
+  </script>
+</body>
+</html>

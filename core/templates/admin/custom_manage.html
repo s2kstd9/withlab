@@ -1,0 +1,226 @@
+{% extends 'base.html' %}
+{% load humanize %}
+
+{% block title %}산학 연구소 / 플랫폼 관리 센터 | withlab Admin{% endblock %}
+
+{% block content %}
+<div class="section-header">
+  <div>
+    <h1 class="section-title">🏢 대학 연구소 / 플랫폼 관리 센터</h1>
+    <p class="section-subtitle">시각적 상품 등록, 완제품 품질/안전성 테스트 & 상점 판매 승인, OEM 위탁 제조 관리</p>
+  </div>
+</div>
+
+<!-- Pending Product Quality & Safety Approval Card -->
+{% if pending_approval_products %}
+  <div style="background: #fff; padding: 22px; border-radius: var(--radius-md); border: 2px solid var(--accent-pink-hover); margin-bottom: 28px; box-shadow: var(--shadow-md);">
+    <h3 style="font-family: var(--font-heading); font-size: 1.25rem; color: #e11d48; margin-bottom: 10px; display: flex; align-items: center; gap: 8px;">
+      🛡️ [대학 연구소 검증] 품질 & 안전성 테스트 및 쇼핑몰 판매 승인 대기 목록 ({{ pending_approval_products.count }}건)
+    </h3>
+    <p style="font-size: 0.85rem; color: var(--text-muted); margin-bottom: 16px;">
+      연구방에서 개발된 완제품은 대학 연구실의 피부 자극, 중금속, 무균 등 품질 및 안전성 검증 후 승인되어야 상점에 노출됩니다.
+    </p>
+
+    <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(320px, 1fr)); gap: 16px;">
+      {% for prod in pending_approval_products %}
+        <div style="border: 1px solid var(--accent-pink-border); border-radius: var(--radius-sm); padding: 14px; background: var(--bg-subtle);">
+          <div style="display: flex; gap: 12px; margin-bottom: 10px;">
+            <img src="{{ prod.get_image_url }}" alt="{{ prod.name }}" style="width: 70px; height: 70px; object-fit: cover; border-radius: 8px;">
+            <div>
+              <strong style="font-size: 0.95rem; color: var(--bg-dark);">{{ prod.name }}</strong>
+              <div style="font-size: 0.8rem; color: var(--text-muted);">출처: {{ prod.lab.title|default:'연구방' }}</div>
+              <div style="font-size: 0.82rem; color: var(--accent-pink); font-weight: 700; margin-top: 2px;">{{ prod.price|intcomma }}원</div>
+            </div>
+          </div>
+
+          <form method="post" action="{% url 'admin_approve_product_sale' prod.pk %}" style="display: flex; flex-direction: column; gap: 8px;">
+            {% csrf_token %}
+            <input type="text" name="approval_notes" value="대학 연구소 피부자극 및 무균 안전성 테스트 결과 합격판정." class="form-control" style="font-size: 0.8rem; padding: 6px 10px;" placeholder="검토 의견 작성">
+            <div style="display: flex; gap: 6px;">
+              <button type="submit" name="action" value="approve" class="btn-primary" style="flex: 1; padding: 6px; font-size: 0.8rem; background: #22c55e;">
+                ✓ 품질/안전성 테스트 합격 (판매 승인)
+              </button>
+              <button type="submit" name="action" value="reject" class="btn-outline" style="padding: 6px 12px; font-size: 0.8rem; border-color: #fca5a5; color: #b91c1c;">
+                ✕ 반려
+              </button>
+            </div>
+          </form>
+        </div>
+      {% endfor %}
+    </div>
+  </div>
+{% endif %}
+
+<!-- Main Admin Grid -->
+<div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(300px, 1fr)); gap: 24px; margin-bottom: 36px;">
+  
+  <!-- Left Column: Visual Product Registration Form with Live Image Preview -->
+  <div style="background: var(--bg-surface); padding: 24px; border-radius: var(--radius-md); border: 2px solid var(--accent-pink-border); box-shadow: var(--shadow-md);">
+    <h3 style="font-family: var(--font-heading); font-size: 1.25rem; color: var(--accent-pink); margin-bottom: 12px; display: flex; align-items: center; gap: 8px;">
+      ✨ [시각적 신규 상품 등록]
+    </h3>
+    <p style="font-size: 0.82rem; color: var(--text-muted); margin-bottom: 18px;">
+      내 컴퓨터에서 이미지 파일을 선택하면 **아래 미리보기 박스**에 실시간으로 표시됩니다.
+    </p>
+
+    <form method="post" action="{% url 'admin_product_create' %}" enctype="multipart/form-data">
+      {% csrf_token %}
+      <div class="form-group">
+        <label>카테고리</label>
+        {{ product_form.category }}
+      </div>
+
+      <div class="form-group">
+        <label>연결 Virtual Lab (선택)</label>
+        {{ product_form.lab }}
+      </div>
+
+      <div class="form-group">
+        <label>상품 유형</label>
+        {{ product_form.product_type }}
+      </div>
+
+      <div class="form-group">
+        <label>상품명</label>
+        {{ product_form.name }}
+      </div>
+
+      <div class="form-group">
+        <label>서브 타이틀</label>
+        {{ product_form.subtitle }}
+      </div>
+
+      <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 10px;">
+        <div class="form-group">
+          <label>판매가 (원)</label>
+          {{ product_form.price }}
+        </div>
+        <div class="form-group">
+          <label>원가 (원)</label>
+          {{ product_form.cost_price }}
+        </div>
+      </div>
+
+      <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 10px;">
+        <div class="form-group">
+          <label>OEM 제조비 (원)</label>
+          {{ product_form.oem_cost_per_unit }}
+        </div>
+        <div class="form-group">
+          <label>재고 (개)</label>
+          {{ product_form.stock }}
+        </div>
+      </div>
+
+      <!-- DIRECT FILE SELECTION WITH LIVE PREVIEW -->
+      <div class="form-group" style="background: var(--bg-subtle); padding: 14px; border-radius: var(--radius-sm);">
+        <label style="color: var(--accent-pink); font-weight: 700;">
+          🖼️ 이미지 파일 직접 선택 (실시간 미리보기)
+        </label>
+        {{ product_form.image }}
+        <img id="prod_preview_img" class="img-preview-box" alt="상품 이미지 미리보기" style="margin-top: 10px;">
+      </div>
+
+      <div class="form-group">
+        <label>외부 이미지 URL (선택)</label>
+        {{ product_form.image_url }}
+      </div>
+
+      <div class="form-group">
+        <label>공개 상세 레시피</label>
+        {{ product_form.recipe_details }}
+      </div>
+
+      <div class="form-group">
+        <label>기대 효과 및 피부 개선 안내</label>
+        {{ product_form.expected_effect }}
+      </div>
+
+      <button type="submit" class="btn-primary" style="width: 100%; padding: 12px; font-size: 0.95rem; margin-top: 10px;">
+        🛍️ 상품 등록 (즉시 승인 출판)
+      </button>
+    </form>
+  </div>
+
+  <!-- Right Column: Visual Product Catalog & OEM Request Review -->
+  <div>
+    <!-- Visual Product List -->
+    <div style="background: var(--bg-surface); padding: 22px; border-radius: var(--radius-md); border: 1px solid var(--border-color); margin-bottom: 24px;">
+      <h3 style="font-family: var(--font-heading); font-size: 1.2rem; color: var(--bg-dark); margin-bottom: 14px;">
+        🛍️ 전체 상품 목록 및 판매 승인 상태 ({{ products.count }}개)
+      </h3>
+
+      <div style="display: flex; flex-direction: column; gap: 12px;">
+        {% for p in products %}
+          <div style="display: flex; gap: 14px; align-items: center; background: var(--bg-subtle); padding: 10px 14px; border-radius: var(--radius-sm); border: 1px solid var(--border-color);">
+            <img src="{{ p.get_image_url }}" alt="{{ p.name }}" style="width: 60px; height: 60px; object-fit: cover; border-radius: 8px;">
+            <div style="flex: 1;">
+              <div style="display: flex; gap: 6px; align-items: center;">
+                <span class="badge badge-planning">{{ p.get_product_type_display }}</span>
+                {% if p.is_approved_for_sale %}
+                  <span class="badge badge-commercialized">판매중</span>
+                {% else %}
+                  <span class="badge badge-oem">승인 대기중</span>
+                {% endif %}
+              </div>
+              <strong style="font-size: 0.92rem; display: block; margin-top: 2px;">{{ p.name }}</strong>
+              <div style="font-size: 0.8rem; color: var(--text-muted);">
+                판매가: <strong>{{ p.price|intcomma }}원</strong> | 재고: {{ p.stock }}개
+              </div>
+            </div>
+          </div>
+        {% empty %}
+          <p style="color: var(--text-muted); font-size: 0.85rem;">등록된 상품이 없습니다.</p>
+        {% endfor %}
+      </div>
+    </div>
+
+    <!-- OEM Manufacturing Request Review -->
+    <div style="background: var(--bg-surface); padding: 22px; border-radius: var(--radius-md); border: 1px solid var(--border-color);">
+      <h3 style="font-family: var(--font-heading); font-size: 1.2rem; color: var(--bg-dark); margin-bottom: 14px;">
+        🏢 대학 연구소 위탁제조(OEM) 의뢰 검토 ({{ oem_requests.count }}건)
+      </h3>
+
+      {% for oem in oem_requests %}
+        <div style="border: 1px solid var(--border-color); border-radius: var(--radius-sm); padding: 14px; margin-bottom: 12px; background: #fff;">
+          <div style="display: flex; justify-content: space-between; margin-bottom: 6px; flex-wrap: wrap;">
+            <strong>OEM #{{ oem.id }} - {{ oem.lab.title }}</strong>
+            <span class="badge badge-oem">{{ oem.get_status_display }}</span>
+          </div>
+          <p style="font-size: 0.82rem; color: var(--text-muted); margin-bottom: 8px;">
+            의뢰인: {{ oem.requester.username }} | 의뢰 수량: <strong>{{ oem.batch_quantity }}개</strong>
+          </p>
+          <div style="background: var(--bg-subtle); padding: 8px 10px; border-radius: 6px; font-size: 0.8rem; margin-bottom: 10px;">
+            {{ oem.request_notes }}
+          </div>
+
+          {% if oem.status == 'PENDING' %}
+            <form method="post" action="{% url 'admin_oem_update' oem.pk %}" style="background: var(--accent-pink-light); padding: 10px; border-radius: 6px;">
+              {% csrf_token %}
+              <input type="hidden" name="action" value="issue_quote">
+              <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin-bottom: 6px;">
+                <input type="number" name="material_cost" placeholder="재료비 (원)" class="form-control" style="padding: 4px 8px; font-size: 0.8rem;" required>
+                <input type="number" name="production_cost" placeholder="제작비 (원)" class="form-control" style="padding: 4px 8px; font-size: 0.8rem;" required>
+              </div>
+              <button type="submit" class="btn-primary" style="width: 100%; padding: 6px; font-size: 0.8rem;">
+                📋 견적 발행 & 제조 승인
+              </button>
+            </form>
+          {% elif oem.status == 'QUOTED' or oem.status == 'IN_PRODUCTION' %}
+            <form method="post" action="{% url 'admin_oem_update' oem.pk %}">
+              {% csrf_token %}
+              <input type="hidden" name="action" value="deliver_and_launch">
+              <button type="submit" class="btn-primary" style="background: #22c55e; width: 100%; padding: 6px; font-size: 0.8rem;">
+                🚀 시제품 전달 완료 & 품질검증 단계 진입
+              </button>
+            </form>
+          {% endif %}
+        </div>
+      {% empty %}
+        <p style="color: var(--text-muted); font-size: 0.85rem;">접수된 위탁제조 의뢰가 없습니다.</p>
+      {% endfor %}
+    </div>
+  </div>
+
+</div>
+{% endblock %}
