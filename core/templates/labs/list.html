@@ -1,23 +1,22 @@
 {% extends 'base.html' %}
 
-{% block title %}오픈 R&D Virtual Lab 목록 | Open R&D Lab{% endblock %}
+{% block title %}오픈 R&D Virtual Lab | Open R&D Lab{% endblock %}
 
 {% block content %}
 <div class="section-header">
   <div>
-    <h1 class="section-title">🧪 오픈 R&D Virtual Lab 디렉토리</h1>
-    <p class="section-subtitle">일반 회원과 전문 연구원이 함께 만드는 화장품 공동 개발 연구방</p>
+    <h1 class="section-title">🧪 오픈 R&D Virtual Lab</h1>
+    <p class="section-subtitle">공개된 Virtual Lab에 연구원으로 참여하여 함께 개발하고 지분을 공유하세요.</p>
   </div>
-  <a href="{% url 'lab_create' %}" class="btn-primary">+ 나만의 연구방 개설하기</a>
+  <a href="{% url 'lab_create' %}" class="btn-primary" style="background: var(--bg-dark);">+ 연구방 개설하기</a>
 </div>
 
-<!-- Filter Tabs -->
-<div style="background: var(--bg-surface); border-radius: var(--radius-md); padding: 16px 20px; border: 1px solid var(--border-light); margin-bottom: 32px; display: flex; gap: 12px;">
-  <a href="{% url 'lab_list' %}" class="btn-outline {% if not selected_status %}btn-primary{% endif %}" style="padding: 6px 16px; font-size: 0.88rem;">전체 보기</a>
-  <a href="{% url 'lab_list' %}?status=PLANNING" class="btn-outline {% if selected_status == 'PLANNING' %}btn-primary{% endif %}" style="padding: 6px 16px; font-size: 0.88rem;">아이디어 제안</a>
-  <a href="{% url 'lab_list' %}?status=OEM_APPROVED" class="btn-outline {% if selected_status == 'OEM_APPROVED' %}btn-primary{% endif %}" style="padding: 6px 16px; font-size: 0.88rem;">위탁제조 승인</a>
-  <a href="{% url 'lab_list' %}?status=IN_PRODUCTION" class="btn-outline {% if selected_status == 'IN_PRODUCTION' %}btn-primary{% endif %}" style="padding: 6px 16px; font-size: 0.88rem;">소량/시제품 생산중</a>
-  <a href="{% url 'lab_list' %}?status=COMMERCIALIZED" class="btn-outline {% if selected_status == 'COMMERCIALIZED' %}btn-primary{% endif %}" style="padding: 6px 16px; font-size: 0.88rem;">완제품 판매중</a>
+<div style="background: var(--bg-surface); border-radius: var(--radius-md); padding: 14px 20px; border: 1px solid var(--border-color); margin-bottom: 28px; display: flex; gap: 10px;">
+  <a href="{% url 'lab_list' %}" class="btn-outline {% if not selected_status %}btn-primary{% endif %}" style="padding: 5px 14px; font-size: 0.85rem;">전체 보기</a>
+  <a href="{% url 'lab_list' %}?status=PLANNING" class="btn-outline {% if selected_status == 'PLANNING' %}btn-primary{% endif %}" style="padding: 5px 14px; font-size: 0.85rem;">아이디어 제안</a>
+  <a href="{% url 'lab_list' %}?status=OEM_APPROVED" class="btn-outline {% if selected_status == 'OEM_APPROVED' %}btn-primary{% endif %}" style="padding: 5px 14px; font-size: 0.85rem;">위탁제조 승인</a>
+  <a href="{% url 'lab_list' %}?status=IN_PRODUCTION" class="btn-outline {% if selected_status == 'IN_PRODUCTION' %}btn-primary{% endif %}" style="padding: 5px 14px; font-size: 0.85rem;">생산중</a>
+  <a href="{% url 'lab_list' %}?status=COMMERCIALIZED" class="btn-outline {% if selected_status == 'COMMERCIALIZED' %}btn-primary{% endif %}" style="padding: 5px 14px; font-size: 0.85rem;">완제품 판매중</a>
 </div>
 
 <div class="grid-3">
@@ -27,12 +26,12 @@
       <img src="{{ lab.image_url|default:'https://images.unsplash.com/photo-1608248597263-000796df9c11?auto=format&fit=crop&w=600&q=80' }}" alt="{{ lab.title }}" class="card-img">
     </div>
     <div class="card-body">
-      <span class="card-tag tag-status">{{ lab.get_status_display }}</span>
+      <span class="badge badge-production" style="align-self: flex-start; margin-bottom: 8px;">{{ lab.get_status_display }}</span>
       <h3 class="card-title">{{ lab.title }}</h3>
-      <p class="card-desc">{{ lab.description|truncatewords:20 }}</p>
+      <p class="card-desc">{{ lab.description|truncatewords:18 }}</p>
       
       <div style="margin-top: auto;">
-        <div style="display: flex; justify-content: space-between; font-size: 0.82rem; color: var(--text-muted);">
+        <div style="display: flex; justify-content: space-between; font-size: 0.8rem; color: var(--text-muted);">
           <span>부여 지분: <strong>{{ lab.get_total_assigned_equity }}%</strong></span>
           <span>잔여 지분: <strong>{{ lab.get_remaining_equity }}%</strong></span>
         </div>
@@ -42,13 +41,13 @@
       </div>
     </div>
     <div class="card-footer">
-      <span style="font-size: 0.85rem; color: var(--text-muted);">팀장: <strong>{{ lab.owner.username }}</strong></span>
-      <a href="{% url 'lab_detail' lab.pk %}" class="btn-outline" style="padding: 6px 14px; font-size: 0.82rem;">연구방 입장</a>
+      <span style="font-size: 0.82rem; color: var(--text-muted);">팀장: <strong>{{ lab.owner.username }}</strong></span>
+      <a href="{% url 'lab_detail' lab.pk %}" class="btn-outline" style="padding: 5px 12px; font-size: 0.8rem;">입장하기</a>
     </div>
   </div>
   {% empty %}
-    <div style="grid-column: 1 / -1; text-align: center; padding: 60px; background: var(--bg-surface); border-radius: var(--radius-md);">
-      <p style="font-size: 1.2rem; color: var(--text-muted);">등록된 연구방이 없습니다.</p>
+    <div style="grid-column: 1 / -1; text-align: center; padding: 50px; background: var(--bg-surface); border-radius: var(--radius-md);">
+      <p style="color: var(--text-muted);">등록된 공개 연구방이 없습니다.</p>
     </div>
   {% endfor %}
 </div>

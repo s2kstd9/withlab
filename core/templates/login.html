@@ -1,64 +1,38 @@
 {% extends 'base.html' %}
 
-{% block title %}로그인 및 역할 선택 | Open R&D Lab{% endblock %}
+{% block title %}로그인 | Open R&D Lab{% endblock %}
 
 {% block content %}
-<div class="form-card" style="max-width: 620px;">
-  <div style="text-align: center; margin-bottom: 28px;">
-    <div style="font-size: 3rem; margin-bottom: 8px;">🔑</div>
-    <h1 style="font-family: var(--font-heading); font-size: 1.8rem; margin-bottom: 8px; color: var(--bg-dark-accent);">
+<div class="form-card" style="max-width: 480px;">
+  <div style="text-align: center; margin-bottom: 24px;">
+    <div style="font-size: 2.5rem; margin-bottom: 6px;">🔑</div>
+    <h1 style="font-family: var(--font-heading); font-size: 1.6rem; margin-bottom: 6px; color: var(--bg-dark);">
       Open R&D Lab 로그인
     </h1>
-    <p style="color: var(--text-muted); font-size: 0.95rem;">
-      아이디/비밀번호로 직접 로그인하시거나, 아래 시연용 역할 버튼을 1-Click 눌러 바로 경험해보세요.
+    <p style="color: var(--text-muted); font-size: 0.88rem;">
+      서비스 이용을 위해 회원 계정으로 로그인해 주세요.
     </p>
   </div>
 
-  <!-- Standard ID / Password Login Form -->
-  <form method="post" action="{% url 'login' %}?next={{ next_url }}" style="margin-bottom: 32px; background: var(--bg-primary); padding: 24px; border-radius: var(--radius-sm); border: 1px solid var(--border-light);">
+  <form method="post" action="{% url 'login' %}?next={{ next_url }}">
     {% csrf_token %}
     <div class="form-group">
-      <label>아이디 (Username)</label>
+      <label>아이디</label>
       {{ form.username }}
     </div>
 
     <div class="form-group">
-      <label>비밀번호 (Password)</label>
+      <label>비밀번호</label>
       {{ form.password }}
     </div>
 
-    <button type="submit" class="btn-primary" style="width: 100%; padding: 12px; font-size: 1rem;">
-      🔐 아이디로 로그인
+    <button type="submit" class="btn-primary" style="width: 100%; padding: 12px; font-size: 0.95rem; margin-top: 8px;">
+      🔐 로그인
     </button>
   </form>
 
-  <div style="display: flex; align-items: center; margin: 24px 0;">
-    <div style="flex: 1; height: 1px; background: var(--border-light);"></div>
-    <span style="padding: 0 16px; color: var(--text-muted); font-size: 0.85rem; font-weight: 600;">또는 1-Click 역할 시연 접속</span>
-    <div style="flex: 1; height: 1px; background: var(--border-light);"></div>
-  </div>
-
-  <!-- 1-Click Demo Role Switcher Buttons -->
-  <div style="display: flex; flex-direction: column; gap: 12px; margin-bottom: 28px;">
-    <a href="{% url 'switch_role' 'ADMIN' %}?next={{ next_url }}" class="btn-primary" style="padding: 14px; font-size: 0.95rem; text-align: center; justify-content: center; background: linear-gradient(135deg, var(--bg-dark-accent), #334155);">
-      👑 전체관리자 (대학 연구소) 계정으로 1-Click 접속
-    </a>
-
-    <a href="{% url 'switch_role' 'LEADER' %}?next={{ next_url }}" class="btn-primary" style="padding: 14px; font-size: 0.95rem; text-align: center; justify-content: center; background: linear-gradient(135deg, var(--primary-rose-gold), var(--primary-rose-hover));">
-      🧪 연구팀장 (Lab Owner) 계정으로 1-Click 접속
-    </a>
-
-    <a href="{% url 'switch_role' 'RESEARCHER' %}?next={{ next_url }}" class="btn-primary" style="padding: 14px; font-size: 0.95rem; text-align: center; justify-content: center; background: linear-gradient(135deg, var(--accent-blue), #1d4ed8);">
-      🔬 연구원 (Researcher) 계정으로 1-Click 접속
-    </a>
-
-    <a href="{% url 'switch_role' 'MEMBER' %}?next={{ next_url }}" class="btn-primary" style="padding: 14px; font-size: 0.95rem; text-align: center; justify-content: center; background: linear-gradient(135deg, var(--accent-emerald), #0f766e);">
-      🛍️ 일반회원 (Member) 계정으로 1-Click 접속
-    </a>
-  </div>
-
-  <div style="text-align: center; font-size: 0.9rem;">
-    아직 회원이 아니신가요? <a href="{% url 'signup' %}" style="color: var(--accent-emerald); font-weight: 600;">회원가입하기</a>
+  <div style="text-align: center; margin-top: 20px; font-size: 0.88rem;">
+    계정이 없으신가요? <a href="{% url 'signup' %}" style="color: var(--accent-gold); font-weight: 600;">회원가입하기</a>
   </div>
 </div>
 {% endblock %}

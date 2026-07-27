@@ -8,7 +8,7 @@ class EquityEngineService:
     """
     지분 승인 및 무결성 이력 관리 (Audit Log Engine)
     - Append-Only EquityHistory 기록
-    - 총합 100% 미만/이하 Validation 검증
+    - 총합 100% 이하 Validation 검증
     """
 
     @staticmethod
@@ -28,7 +28,7 @@ class EquityEngineService:
             remaining = Decimal('100.0') - existing_approved_total
             raise ValidationError(
                 f"지분 승인 실패: 총 지분율이 100%를 초과할 수 없습니다. "
-                f"(현재 남아있는 지분율: {remaining:.2f}%, 요청 지분율: {granted_equity:.2f}%)"
+                f"(현재 남은 지분율: {remaining:.2f}%, 요청 지분율: {granted_equity:.2f}%)"
             )
 
         # 1. Contribution 모델 업데이트
@@ -51,7 +51,8 @@ class EquityEngineService:
 
 class ProfitSettlementEngineService:
     """
-    이익 정산 엔진 (Profit Distribution Engine)
+    내부 이익 정산 엔진 (Profit Distribution Engine)
+    - 화면에 수식이나 전용 메뉴가 직접 노출되지 않는 내부 비공개 처리 전용 엔진
     공식:
     1) 순이익 = 총 매출액 - (원가 + 위탁제조비 + 플랫폼 수수료)
     2) 개별 정산금 = 순이익 * (개인 부여 지분율 / 100)
@@ -79,7 +80,7 @@ class ProfitSettlementEngineService:
 
             net_profit = total_revenue - (raw_cost + oem_cost + platform_fee)
 
-            # 정산 헤더 생성
+            # 내부 정산 기록
             settlement = ProfitSettlement.objects.create(
                 order=order,
                 lab=lab,
@@ -92,7 +93,7 @@ class ProfitSettlementEngineService:
                 net_profit=net_profit
             )
 
-            # 지분 보유 연구원별 정산금 자동 계산
+            # 지분 보유 연구원별 정산금 자동 계산 및 마일리지 적립
             approved_contributions = Contribution.objects.filter(lab=lab, is_approved=True, equity_share__gt=0)
             user_equity_map = {}
 
@@ -107,6 +108,9 @@ class ProfitSettlementEngineService:
                     equity_share=equity_share,
                     payout_amount=payout_amount
                 )
+                # 유저 내부 마일리지/정산금 적립
+                user.mileage += payout_amount
+                user.save()
 
             settlements.append(settlement)
 

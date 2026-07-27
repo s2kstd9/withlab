@@ -1,30 +1,30 @@
 {% extends 'base.html' %}
 
-{% block title %}대학 연구소 위탁 제조(OEM/ODM) 신청 | {{ lab.title }}{% endblock %}
+{% block title %}대학 연구소 위탁 제조(OEM/ODM) 의뢰 | {{ lab.title }}{% endblock %}
 
 {% block content %}
 <div class="form-card">
-  <div style="text-align: center; margin-bottom: 28px;">
-    <h1 style="font-family: var(--font-heading); font-size: 1.8rem; margin-bottom: 8px;">🏢 대학 연구소 위탁 제조 (OEM/ODM) 의뢰</h1>
-    <p style="color: var(--text-muted); font-size: 0.95rem;">
-      연구팀장의 포뮬레이션 레시피로 <strong>대학 산학협력 연구실 무균 인프라</strong>에 시제품/소량 제작을 의뢰합니다.
+  <div style="text-align: center; margin-bottom: 24px;">
+    <h1 style="font-family: var(--font-heading); font-size: 1.6rem; margin-bottom: 6px; color: var(--bg-dark);">🏢 대학 연구소 위탁 제조 (OEM/ODM) 의뢰</h1>
+    <p style="color: var(--text-muted); font-size: 0.9rem;">
+      연구팀장의 레시피로 대학 산학협력 연구실에 시제품 및 소량 생산을 위탁 의뢰합니다.
     </p>
   </div>
 
   <form method="post">
     {% csrf_token %}
     <div class="form-group">
-      <label>의뢰 희망 수량 (개)</label>
+      <label>의뢰 수량 (개)</label>
       {{ form.batch_quantity }}
     </div>
 
     <div class="form-group">
-      <label>의뢰 사양 및 연구실 전달 특이 요구사항</label>
+      <label>의뢰 사양 및 특이사항</label>
       {{ form.request_notes }}
     </div>
 
-    <button type="submit" class="btn-primary" style="width: 100%; padding: 14px; font-size: 1rem; margin-top: 12px;">
-      📤 대학 연구소 제조 검토 의뢰하기
+    <button type="submit" class="btn-primary" style="width: 100%; padding: 12px; font-size: 0.95rem; margin-top: 8px; background: var(--bg-dark);">
+      📤 대학 연구소 제조 검토 요청
     </button>
   </form>
 </div>
